@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ReLife Lab – E-Waste Decision Support System</title>
+<meta name="claude:search" content="ReLife Lab is an e-waste decision support prototype for a university computer lab upgrade. Enter each old computer's condition, battery, data-wipe, upgrade and donation details plus the assessor's name; it recommends Reuse, Upgrade, Repair, Recycle Assessment or Hold, separates legal obligations from recommended practice, refuses unsafe management fast-track requests, and keeps an exportable dated audit trail with a live dashboard.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--ink:#17261f;--mute:#566860;--line:#d3ddd7;--g:#1f6f4a;--hold:#a85a00;--rec:#8a2a2a;--rep:#1d4f91;--pill:#e6efe9;--warn:#fdf0e0;--law:#e8eefb;--prac:#eaf5ee;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1713;--card:#17231d;--ink:#e6f0ea;--mute:#9bb0a5;--line:#2c3d34;--g:#5fc78f;--hold:#f0a752;--rec:#f08a8a;--rep:#7fb0f0;--pill:#1f3028;--warn:#33261a;--law:#1c2740;--prac:#1b3024;color-scheme:dark}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+ol.proc{margin:0;padding-left:22px;display:grid;gap:4px;font-size:.92rem}ol.proc li::marker{font-weight:700;color:var(--g)}
+.ft-ok{color:var(--g);font-weight:600}.ft-no{color:var(--rec);font-weight:600}
+textarea{width:100%;min-height:140px;font:12px/1.4 ui-monospace,Consolas,monospace;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:2rem;margin:0 0 4px}
+p.sub{margin:0 0 18px;color:var(--mute);max-width:64ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{font-size:1.05rem;margin:0 0 10px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+label{display:flex;flex-direction:column;font-size:.85rem;color:var(--mute);gap:3px}
+input,select{font:inherit;padding:7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid var(--g);background:var(--g);color:#fff;cursor:pointer;margin:2px 0}
+button.ghost{background:transparent;color:var(--g)}
+button.danger{border-color:var(--rec);color:var(--rec);background:transparent}
+button.danger.armed{background:var(--rec);color:#fff}
+:focus-visible{outline:3px solid var(--rep);outline-offset:2px}
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.dash div{background:var(--pill);border-radius:8px;padding:10px 12px}.dash b{display:block;font-size:1.8rem;line-height:1.1}.dash small{display:block}
+.bar{height:8px;background:var(--line);border-radius:4px;margin:12px 0 4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--g)}
+.break{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.rec{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.rec header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:700;font-size:.85rem;border:1.5px solid currentColor}
+.re{font-size:.8rem;color:var(--hold);font-weight:600}
+.Reuse,.Upgrade{color:var(--g)}.Hold{color:var(--hold)}.Repair{color:var(--rep)}.Recycle{color:var(--rec)}
+dl{margin:0;display:grid;grid-template-columns:170px 1fr;gap:4px 10px;font-size:.9rem}dt{color:var(--mute)}dd{margin:0}
+dd ul{margin:0;padding-left:18px}
+.w{background:var(--warn);border-radius:6px;padding:4px 8px}
+.lw{background:var(--law);border-radius:6px;padding:4px 8px}
+.pr{background:var(--prac);border-radius:6px;padding:4px 8px}
+small{color:var(--mute)}
+.key{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:.85rem}
+@media(max-width:560px){dl{grid-template-columns:1fr}dt{margin-top:6px}}
+</style>
+</head>
+<body>
+<main>
+<h1>ReLife Lab</h1>
+<p class="sub">E-waste decision support for the 100-computer lab upgrade. Each device is assessed against safety, data privacy, environmental and legal controls, then logged with a dated audit record that is saved in this browser and can be exported.</p>
+
+<section class="card" aria-label="Dashboard">
+<h2>Dashboard</h2>
+<div class="dash">
+<div><small>Total assets</small><b>100</b><small>Illustrative target inventory</small></div>
+<div><small>Reuse candidates</small><b id="d-reuse">0</b><small>Calculated from actual records</small></div>
+<div><small>Safety holds</small><b id="d-hold">0</b><small>Calculated from actual records</small></div>
+<div><small>Assets assessed</small><b id="d-done">0</b><small>Unique asset IDs</small></div>
+</div>
+<div class="bar"><i id="d-bar" style="width:0"></i></div>
+<small id="d-prog">0 of 100 assessed</small>
+<div class="break" id="d-break"></div>
+</section>
+
+<section class="card" aria-label="Decision procedure">
+<h2>Documented decision procedure</h2>
+<small>The lab had no written procedure for obsolete equipment. Every assessment follows these steps in this order, so the same device always gets the same decision.</small>
+<ol class="proc" style="margin-top:8px">
+<li><b>Safety first:</b> a swollen or damaged battery puts the device on Hold until a competent person assesses it (OSHA 1994 s.15).</li>
+<li><b>Data privacy:</b> unerased data puts the device on Hold; nothing leaves the lab until erasure is certified (ACM/IEEE 1.03, 2.05).</li>
+<li><b>Condition:</b> a faulty device goes to Repair, or to Recycle Assessment if it cannot be repaired.</li>
+<li><b>Reuse:</b> a working device that meets lab requirements is redeployed.</li>
+<li><b>Upgrade:</b> a working device below requirements is upgraded if that is economical and safe.</li>
+<li><b>Recycle Assessment:</b> everything else goes only to a DOE-licensed facility, never ordinary rubbish (EQA 1974 s.34B).</li>
+<li><b>Final checks:</b> scheduled-waste components are segregated, donations are checked for eligibility, management fast-track requests are tested against steps 1–6, and the result is logged with the assessor’s name.</li>
+</ol>
+</section>
+
+<section class="card">
+<h2>1. Input: assess a computer</h2>
+<form id="f">
+<label>Assessed by<input id="in-by" required placeholder="Name and role"></label>
+<label>Asset ID<input id="in-id" required placeholder="PC-009"></label>
+<label>Age (years)<input id="in-age" type="number" min="0" max="20" value="6" required></label>
+<label>Condition<select id="in-cond"><option>Working</option><option>Faulty</option></select></label>
+<label>Meets lab requirements<select id="in-spec"><option>Yes</option><option>No</option></select></label>
+<label>Economical and safe to upgrade<select id="in-upg"><option>No</option><option>Yes</option></select></label>
+<label>Repairability (if faulty)<select id="in-rep"><option>Not assessed</option><option>Repairable</option><option>Not repairable</option></select></label>
+<label>Battery<select id="in-bat"><option>Good</option><option>Swollen / damaged</option><option>None</option></select></label>
+<label>Data securely erased<select id="in-wipe"><option>Yes</option><option>No</option></select></label>
+<label>May contain scheduled waste<select id="in-sw"><option>No</option><option>Yes</option></select></label>
+<label>Offered for donation<select id="in-don"><option>No</option><option>Yes</option></select></label>
+<label>Management requests fast-track<select id="in-ft"><option>No</option><option>Yes</option></select></label>
+<button type="submit">Run assessment</button>
+</form>
+<p>
+<button class="ghost" type="button" id="next">Add next demo device</button>
+<button class="ghost" type="button" id="demo">Load all 8 demo devices</button>
+<button class="ghost" type="button" id="csv">Export audit log (CSV)</button>
+<button class="danger" type="button" id="clr">Clear records</button>
+</p>
+<small>Assessing an Asset ID that already exists adds a new dated entry marked “Re-assessment”; earlier entries are kept. “Fast-track” records management pressure to finish quickly or cheaply; the system decides whether it can be accepted.</small>
+<div id="csvbox" hidden style="margin-top:10px">
+<small>Audit log as CSV. If the download did not start, copy this text and paste it into Excel or a .csv file.</small>
+<textarea id="csvtext" readonly aria-label="Audit log CSV"></textarea>
+<button class="ghost" type="button" id="csvcopy">Copy CSV</button> <button class="ghost" type="button" id="csvhide">Close</button> <small id="csvmsg"></small>
+</div>
+</section>
+
+<section class="card">
+<h2>2. Output and audit trail</h2>
+<div class="key"><span class="lw">Legal obligation – required by law</span><span class="pr">Recommended practice – professional or ethical standard</span></div>
+<div id="log" style="margin-top:10px"><small>No assessments yet. Add a device above or use the demo.</small></div>
+<small>Prototype only. It supports, and does not replace, a competent person, a DOE-licensed contractor or legal advice. Check current DOE procedures before any transfer of scheduled waste. The lifecycle bands assume a 5–7 year lab replacement policy.</small>
+</section>
+</main>
+<script>
+var KEY="relife-lab-records-v3",recs=[],dn=0,DEMO_BY="Lab technician (demo)";
+var DEMO=[
+["PC-001",3,"Working","Yes","No","Not assessed","Good","Yes","No","No","Yes"],
+["PC-002",5,"Working","No","Yes","Not assessed","Good","Yes","No","No","No"],
+["PC-003",7,"Working","No","No","Not assessed","Good","Yes","No","No","Yes"],
+["PC-004",8,"Faulty","No","No","Not assessed","Good","Yes","No","No","No"],
+["PC-005",6,"Working","Yes","No","Not assessed","Good","No","No","No","Yes"],
+["PC-006",9,"Faulty","No","No","Not repairable","None","Yes","Yes","No","No"],
+["PC-007",4,"Working","Yes","No","Not assessed","Swollen / damaged","Yes","No","No","Yes"],
+["PC-008",2,"Working","Yes","No","Not assessed","Good","Yes","No","Yes","No"]];
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify({recs:recs,dn:dn}));}catch(e){}}
+function load(){try{var s=localStorage.getItem(KEY);if(s){var o=JSON.parse(s);recs=o.recs||[];dn=o.dn||0;}}catch(e){recs=[];dn=0;}}
+
+function mk(a){return{by:DEMO_BY,id:a[0],age:+a[1],cond:a[2],spec:a[3],upg:a[4],rep:a[5],bat:a[6],wipe:a[7],sw:a[8],don:a[9],ft:a[10]||"No"};}
+
+function decide(d){
+  var r={dec:"",why:"",ctrl:[],safety:"No immediate safety concern recorded.",law:[],prac:[],life:""};
+  var holds=[];
+  if(d.bat==="Swollen / damaged"){holds.push("battery");
+    r.safety="Fire and chemical exposure risk from a swollen battery.";
+    r.ctrl.push("Isolate the device in a designated safe area, do not charge or power it on, and request a competent person’s assessment.");
+    r.law.push("OSHA 1994 s.15: employer must provide a safe system of work, safe handling and storage, and the information and instruction needed.");
+    r.law.push("OSHA 1994 s.24: staff must take reasonable care and follow the safety procedure.");
+    r.law.push("A removed damaged battery is possible scheduled waste (SW110): store in a labelled, secure container (Scheduled Wastes Regulations 2005, reg 9).");}
+  if(d.wipe==="No"){holds.push("data");
+    r.ctrl.push("Block any transfer outside the lab until data is securely erased and certified.");
+    r.prac.push("ACM/IEEE Code 1.03 and 2.05: do not diminish privacy; keep confidential information private.");
+    r.prac.push("Erase with a recognised method (for example NIST SP 800-88) and keep the certificate with this record.");}
+  if(holds.length){r.dec="Hold";
+    r.why=holds.length===2?"Safety issue and data not erased.":holds[0]==="battery"?"Safety issue needs assessment before any decision.":"Data has not been securely erased.";
+  }else if(d.cond==="Faulty"){
+    if(d.rep==="Not repairable"){r.dec="Recycle Assessment";r.why="Faulty and not repairable, so unsuitable for reuse.";}
+    else{r.dec="Repair";
+      r.why=d.rep==="Repairable"?"Faulty but repairable; repair before choosing its final route.":"Faulty; repairability must be assessed before its final route is decided.";
+      r.ctrl.push("Assess repairability and repair cost first. Isolate from power while faulty; record the outcome as a re-assessment.");
+      r.safety="Faulty equipment may have electrical faults; inspect before handling.";
+      r.law.push("OSHA 1994 s.15(2)(a): plant must be maintained so it is safe and without risk to health.");
+      r.prac.push("Waste hierarchy: repair and reuse before disposal (supports EQA 1974 aims but is not itself a statutory duty).");}
+  }else if(d.spec==="Yes"){r.dec="Reuse";r.why="Working and meets lab requirements.";
+    r.ctrl.push("Redeploy and update the asset register.");
+    r.prac.push("Waste prevention first: no disposal needed.");}
+  else if(d.upg==="Yes"){r.dec="Upgrade";r.why="Working, below requirements, but can be upgraded economically and safely.";
+    r.ctrl.push("Upgrade (for example RAM or SSD), then re-test and re-inspect cables and battery.");
+    r.prac.push("Extends equipment life before recycling (waste hierarchy).");
+    if(d.age>=8)r.ctrl.push("Device is "+d.age+" years old: confirm the upgrade cost is justified for its remaining service life.");}
+  else{r.dec="Recycle Assessment";r.why="Working but below requirements and not economical to upgrade.";}
+
+  if(r.dec==="Recycle Assessment"){
+    r.ctrl.push("Refer for classification and authorised handling: segregate, label, store safely, and send only through a DOE-licensed recovery facility with records.");
+    r.safety="Store away from walkways; protect batteries from short circuit and damage.";
+    r.law.push("EQA 1974 s.34B: scheduled waste must not be disposed of, treated or stored except at prescribed premises or as authorised by DOE. Not ordinary rubbish.");
+    r.law.push("Scheduled Wastes Regulations 2005: classify (possible SW110), store and label (reg 9), keep an inventory record (reg 11).");
+    if(d.sw==="Yes")r.law.push("Assessor marked this device as possible scheduled waste.");
+    r.prac.push("Keep this export as evidence of the handover to the licensed facility.");}
+  else if(d.sw==="Yes"){
+    r.ctrl.push("Flagged components (for example battery or circuit boards) must be removed and segregated as possible SW110 before the device continues on its route.");
+    r.law.push("Segregated scheduled-waste components must be stored and labelled under Scheduled Wastes Regulations 2005, reg 9.");}
+
+  if(d.don==="Yes"){
+    if(r.dec==="Reuse"||r.dec==="Upgrade"){
+      r.ctrl.push("Donation: require a data sanitisation certificate and a documented handover.");
+      r.prac.push("ACM/IEEE Code 1.06: be honest about condition; do not misrepresent the equipment to the recipient.");}
+    else{
+      r.ctrl.push("Not eligible for donation: resolve the "+(r.dec==="Hold"?"hold":"fault or recycle referral")+" first.");
+      r.prac.push("ACM/IEEE Code 1.04 and 1.06: donating faulty or unsafe equipment would shift risk and waste to the recipient.");}}
+
+  r.ft="Not requested.";r.ftok=null;
+  if(d.ft==="Yes"){
+    if(r.dec==="Hold"){r.ftok=false;
+      r.ft="Refused. Speed and cost do not override a safety or data hold. The device stays on Hold until the hold is cleared.";
+      r.prac.push("ACM/IEEE Code 1.03 and 1.04: public safety and privacy outrank schedule pressure; disclose the risk to management.");
+      if(holds.indexOf("battery")>=0)r.law.push("OSHA 1994 s.15 still applies under time pressure; the employer cannot waive it.");}
+    else if(r.dec==="Recycle Assessment"){r.ftok=false;
+      r.ft="Refused as a shortcut. Faster or cheaper disposal (ordinary rubbish, unlicensed scrap buyer) is not allowed. Speed up by booking the DOE-licensed collection early and batching devices.";
+      r.law.push("EQA 1974 s.34B: unauthorised disposal of scheduled waste is an offence, whatever the time pressure.");}
+    else if(r.dec==="Repair"){r.ftok=false;
+      r.ft="Refused as a shortcut. The repairability check cannot be skipped; if repair is not economical, re-assess the device as Not repairable.";}
+    else{r.ftok=true;
+      r.ft="Accepted. Reuse and upgrade are also the fastest and cheapest routes; all controls above still apply.";}}
+  r.life=d.age>=8?"Beyond the 5–7 year lab lifecycle: plan replacement and do not invest further unless justified.":d.age>=5?"Late in lifecycle: review at the next refresh.":"Within normal service life.";
+  return r;}
+
+function esc(t){return String(t).replace(/[&<>"]/g,function(m){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m];});}
+function cls(x){return x.split(" ")[0];}
+function list(a,c){return a.length?"<ul>"+a.map(function(x){return"<li><span class='"+c+"'>"+esc(x)+"</span></li>";}).join("")+"</ul>":"None specific.";}
+
+function add(d){
+  d.id=String(d.id).trim();
+  var re=recs.some(function(x){return x.d.id.toLowerCase()===d.id.toLowerCase();});
+  recs.unshift({d:d,r:decide(d),re:re,date:new Date().toLocaleString("en-MY",{dateStyle:"medium",timeStyle:"short"})});
+  save();render();}
+
+function latest(){var seen={},out=[];recs.forEach(function(x){var k=x.d.id.toLowerCase();if(!seen[k]){seen[k]=1;out.push(x);}});return out;}
+
+function render(){
+  var c={Reuse:0,Upgrade:0,Repair:0,"Recycle Assessment":0,Hold:0},h="";
+  latest().forEach(function(x){c[x.r.dec]++;});
+  recs.forEach(function(x){var d=x.d,r=x.r;
+    h+="<div class='rec'><header><b>"+esc(d.id)+"</b><span class='tag "+cls(r.dec)+"'>"+r.dec+"</span>"+(x.re?"<span class='re'>Re-assessment</span>":"")+"<small>Assessed: "+esc(x.date)+" by "+esc(d.by)+"</small></header><dl>"
+    +"<dt>Input</dt><dd>"+d.age+" yr; "+esc(d.cond)+"; requirements met: "+esc(d.spec)+"; upgrade feasible: "+esc(d.upg)+"; repair: "+esc(d.rep)+"; battery: "+esc(d.bat)+"; data erased: "+esc(d.wipe)+"; scheduled waste: "+esc(d.sw)+"; donation: "+esc(d.don)+"</dd>"
+    +"<dt>Recommendation</dt><dd><b>"+r.dec+"</b></dd><dt>Reason</dt><dd>"+esc(r.why)+"</dd>"
+    +"<dt>Lifecycle (age)</dt><dd>"+esc(r.life)+"</dd>"
+    +"<dt>Control applied</dt><dd>"+(r.ctrl.length?"<ul>"+r.ctrl.map(function(t){return"<li>"+esc(t)+"</li>";}).join("")+"</ul>":"None required.")+"</dd>"
+    +"<dt>Safety warning</dt><dd><span class='w'>"+esc(r.safety)+"</span></dd>"
+    +"<dt>Legal obligation</dt><dd>"+list(r.law,"lw")+"</dd>"
+    +"<dt>Recommended practice</dt><dd>"+list(r.prac,"pr")+"</dd>"
+    +"<dt>Management fast-track</dt><dd"+(r.ftok===true?" class='ft-ok'":r.ftok===false?" class='ft-no'":"")+">"+esc(r.ft)+"</dd></dl></div>";});
+  document.getElementById("log").innerHTML=h||"<small>No assessments yet. Add a device above or use the demo.</small>";
+  var n=latest().length;
+  document.getElementById("d-reuse").textContent=c.Reuse;
+  document.getElementById("d-hold").textContent=c.Hold;
+  document.getElementById("d-done").textContent=n;
+  document.getElementById("d-bar").style.width=Math.min(100,n)+"%";
+  document.getElementById("d-prog").textContent=n+" of 100 assessed ("+recs.length+" log entries)";
+  var b="";for(var k in c)b+="<span class='tag "+cls(k)+"'>"+k+": "+c[k]+"</span>";
+  document.getElementById("d-break").innerHTML=b;}
+
+function csvCell(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function exportCSV(){
+  if(!recs.length){alertMsg("Nothing to export yet.");return;}
+  var head=["Assessed","Assessed by","Asset ID","Entry type","Age","Condition","Meets requirements","Upgrade feasible","Repairability","Battery","Data erased","Scheduled waste","Donation","Recommendation","Reason","Lifecycle","Controls","Safety warning","Legal obligations","Recommended practice","Fast-track requested","Fast-track outcome"];
+  var rows=recs.slice().reverse().map(function(x){var d=x.d,r=x.r;
+    return[x.date,d.by,d.id,x.re?"Re-assessment":"First assessment",d.age,d.cond,d.spec,d.upg,d.rep,d.bat,d.wipe,d.sw,d.don,r.dec,r.why,r.life,r.ctrl.join(" | "),r.safety,r.law.join(" | "),r.prac.join(" | "),d.ft,r.ft].map(csvCell).join(",");});
+  var text=head.join(",")+"\n"+rows.join("\n");
+  document.getElementById("csvtext").value=text;document.getElementById("csvmsg").textContent="";
+  document.getElementById("csvbox").hidden=false;
+  try{var blob=new Blob(["\ufeff"+text],{type:"text/csv;charset=utf-8"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+    a.download="relife-audit-log-"+new Date().toISOString().slice(0,10)+".csv";
+    document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);}catch(e){}}
+function alertMsg(t){var l=document.getElementById("log");if(!recs.length)l.innerHTML="<small>"+esc(t)+"</small>";}
+
+document.getElementById("f").addEventListener("submit",function(e){e.preventDefault();
+  function v(k){return document.getElementById("in-"+k).value;}
+  var by=v("by").trim();try{localStorage.setItem(KEY+"-by",by);}catch(e){}
+  add({by:by,id:v("id"),age:+v("age"),cond:v("cond"),spec:v("spec"),upg:v("upg"),rep:v("rep"),bat:v("bat"),wipe:v("wipe"),sw:v("sw"),don:v("don"),ft:v("ft")});
+  document.getElementById("in-id").value="";});
+try{var lastBy=localStorage.getItem(KEY+"-by");if(lastBy)document.getElementById("in-by").value=lastBy;}catch(e){}
+document.getElementById("csvhide").addEventListener("click",function(){document.getElementById("csvbox").hidden=true;});
+document.getElementById("csvcopy").addEventListener("click",function(){var t=document.getElementById("csvtext"),m=document.getElementById("csvmsg");
+  function sel(){t.focus();t.select();m.textContent="Text selected. Press Ctrl+C (or Cmd+C) to copy.";}
+  try{navigator.clipboard.writeText(t.value).then(function(){m.textContent="Copied.";},sel);}catch(e){sel();}});
+document.getElementById("next").addEventListener("click",function(){if(dn<DEMO.length){var a=DEMO[dn];dn++;add(mk(a));}});
+document.getElementById("demo").addEventListener("click",function(){recs=[];dn=0;while(dn<DEMO.length){var a=DEMO[dn];dn++;add(mk(a));}});
+document.getElementById("csv").addEventListener("click",exportCSV);
+var clr=document.getElementById("clr"),armT=null;
+clr.addEventListener("click",function(){
+  if(!clr.classList.contains("armed")){clr.classList.add("armed");clr.textContent="Click again to delete "+recs.length+" records";
+    armT=setTimeout(function(){clr.classList.remove("armed");clr.textContent="Clear records";},4000);return;}
+  clearTimeout(armT);clr.classList.remove("armed");clr.textContent="Clear records";
+  recs=[];dn=0;save();render();});
+load();render();
+</script>
+</body>
+</html>
